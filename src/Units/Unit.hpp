@@ -6,6 +6,7 @@
 
 #include <any>
 #include <memory>
+#include <ranges>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -13,11 +14,6 @@
 namespace sw
 {
 	using UnitId = std::uint32_t;
-
-	struct Health
-	{
-		std::uint32_t hp;
-	};
 
 	class Unit : public std::enable_shared_from_this<Unit>
 	{
@@ -76,11 +72,11 @@ namespace sw
 		}
 
 		template <class Component>
-		const Component* findComponent() const
+		Component* findComponent()
 		{
-			for (const auto& component : _components)
+			for (auto& component : _components)
 			{
-				if (const auto* match = std::any_cast<Component>(&component))
+				if (auto* match = std::any_cast<Component>(&component))
 				{
 					return match;
 				}
@@ -88,6 +84,7 @@ namespace sw
 			return nullptr;
 		}
 
+		// Actions are tried and searched in reverse order. The last added has the highest priority.
 		template <class Action, class... Args>
 		void addAction(Args&&... args)
 		{
@@ -97,7 +94,7 @@ namespace sw
 		template <class Action>
 		Action* findAction()
 		{
-			for (const auto& action : _actions)
+			for (const auto& action : std::views::reverse(_actions))
 			{
 				if (auto* match = dynamic_cast<Action*>(action.get()))
 				{

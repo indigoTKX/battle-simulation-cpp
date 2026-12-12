@@ -2,8 +2,11 @@
 
 #include "Map.hpp"
 
-#include <Units/ActionComponent/AttackActions.hpp>
+#include <Units/ActionComponent/MeleeAttack.hpp>
 #include <Units/ActionComponent/MoveAction.hpp>
+#include <Units/ActionComponent/PendingRemoval.hpp>
+#include <Units/ActionComponent/RangedAttack.hpp>
+#include <Units/Components/Health.hpp>
 
 #include <algorithm>
 #include <string>
@@ -19,10 +22,16 @@ namespace sw
 	{
 		checkSpawnPosition(position);
 		checkIdAvailable(id);
+
 		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
-		unit->addAction<SwordsmanAttack>(strength);
 		unit->addAction<MoveAction>();
+		unit->addAction<MeleeAttack>(strength);
+		if (hp == 0)
+		{
+			unit->addAction<PendingRemoval>();
+		}
+
 		_units.push_back(std::move(unit));
 	}
 
@@ -36,10 +45,17 @@ namespace sw
 	{
 		checkSpawnPosition(position);
 		checkIdAvailable(id);
+
 		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
-		unit->addAction<HunterAttack>(strength, agility, range);
 		unit->addAction<MoveAction>();
+		unit->addAction<RangedAttack>(agility, range);
+		unit->addAction<MeleeAttack>(strength);
+		if (hp == 0)
+		{
+			unit->addAction<PendingRemoval>();
+		}
+
 		_units.push_back(std::move(unit));
 	}
 
@@ -76,6 +92,29 @@ namespace sw
 			return {};
 		}
 		return *unit;
+	}
+
+	std::vector<std::shared_ptr<Unit>> UnitManager::getUnitsInRange(
+		Position center, std::uint32_t minRange, std::uint32_t maxRange) const
+	{
+		std::vector<std::shared_ptr<Unit>> resultUnits;
+		for (const auto& unit : _units)
+		{
+			const auto distance = getDistance(center, unit->getPosition());
+			if (minRange <= distance && distance <= maxRange)
+			{
+				resultUnits.push_back(unit);
+			}
+		}
+		return resultUnits;
+	}
+
+	void UnitManager::removeDeadUnits()
+	{
+		std::erase_if(_units, [](const std::shared_ptr<Unit>& unit)
+		{
+			return unit->findAction<PendingRemoval>() != nullptr;
+		});
 	}
 
 	std::weak_ptr<const Unit> UnitManager::occupantAt(Position position) const

@@ -41,5 +41,8 @@ namespace sw
 
 		std::weak_ptr<Unit> findById(UnitId id) const;
 		std::weak_ptr<const Unit> occupantAt(Position position) const;
+		std::vector<std::shared_ptr<Unit>> getUnitsInRange(
+			Position center, std::uint32_t minRange, std::uint32_t maxRange) const;
+		void removeDeadUnits();
 	};
 }

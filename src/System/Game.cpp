@@ -31,10 +31,16 @@ namespace sw
 		CheckMapCreated();
 
 		++_simulationTick;
-		while (_unitManager->getUnits().size() > 1)
+		while (true)
 		{
+			_unitManager->removeDeadUnits();
+			if (_unitManager->getUnits().size() <= 1)
+			{
+				break;
+			}
+
 			bool anyUnitActed = false;
-			for (auto& unit : _unitManager->getUnits())
+			for (const auto& unit : _unitManager->getUnits())
 			{
 				if (unit->TryAct(_simulationTick))
 				{

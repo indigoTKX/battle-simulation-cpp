@@ -1,0 +1,11 @@
+CREATE_MAP 3 3
+
+SPAWN_SWORDSMAN 1 0 0 5 3
+SPAWN_SWORDSMAN 2 1 1 2 5
+SPAWN_SWORDSMAN 3 2 2 4 5
+
+// Tick 2: unit 1 kills unit 2. Unit 3 cannot attack it or enter its cell.
+// Tick 3: unit 1 resumes marching and unit 3 enters the vacated cell.
+// Tick 4: unit 1 attacks unit 3 first, then unit 3 kills unit 1
+MARCH 1 0 2
+MARCH 3 1 1
