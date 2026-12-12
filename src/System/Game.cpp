@@ -28,7 +28,7 @@ namespace sw
 			.add<io::March>([this](const auto& command) { march(command); });
 
 		parser.parse(scenario);
-		CheckMapCreated();
+		checkMapCreated();
 
 		++_simulationTick;
 		while (true)
@@ -42,7 +42,7 @@ namespace sw
 			bool anyUnitActed = false;
 			for (const auto& unit : _unitManager->getUnits())
 			{
-				if (unit->TryAct(_simulationTick))
+				if (unit->tryAct(_simulationTick))
 				{
 					anyUnitActed = true;
 				}
@@ -55,7 +55,7 @@ namespace sw
 		}
 	}
 
-	void Game::CheckMapCreated() const
+	void Game::checkMapCreated() const
 	{
 		if (!_map || !_unitManager)
 		{
@@ -82,7 +82,7 @@ namespace sw
 
 	void Game::spawnSwordsman(const io::SpawnSwordsman& command)
 	{
-		CheckMapCreated();
+		checkMapCreated();
 		const Position position{command.x, command.y};
 		_unitManager->spawnSwordsman(command.unitId, position, command.hp, command.strength);
 		_eventLog->log(_simulationTick, io::UnitSpawned{command.unitId, "Swordsman", position.x, position.y});
@@ -90,7 +90,7 @@ namespace sw
 
 	void Game::spawnHunter(const io::SpawnHunter& command)
 	{
-		CheckMapCreated();
+		checkMapCreated();
 		const Position position{command.x, command.y};
 		_unitManager->spawnHunter(
 			command.unitId,
@@ -104,7 +104,7 @@ namespace sw
 
 	void Game::march(const io::March& command)
 	{
-		CheckMapCreated();
+		checkMapCreated();
 		const Position target{command.targetX, command.targetY};
 		if (!_map->contains(target))
 		{

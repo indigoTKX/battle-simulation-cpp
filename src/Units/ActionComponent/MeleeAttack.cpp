@@ -4,6 +4,8 @@
 
 #include <System/UnitManager.hpp>
 
+#include <utility>
+
 namespace sw
 {
 	MeleeAttack::MeleeAttack(
@@ -16,7 +18,7 @@ namespace sw
 			_damage(damage)
 	{}
 
-	bool MeleeAttack::TryAct(std::uint64_t tick)
+	bool MeleeAttack::tryAct(std::uint64_t tick)
 	{
 		const auto owner = _owner.lock();
 		const auto unitManager = _unitManager.lock();
@@ -27,6 +29,6 @@ namespace sw
 		}
 
 		auto possibleTargets = unitManager->getUnitsInRange(owner->getPosition(), MeleeRange, MeleeRange);
-		return tryAttackRandomTarget(*owner, possibleTargets, _damage, *log, tick);
+		return tryAttackRandomTarget(*owner, std::move(possibleTargets), _damage, *log, tick);
 	}
 }

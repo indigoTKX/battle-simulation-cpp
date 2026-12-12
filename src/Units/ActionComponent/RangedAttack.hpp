@@ -23,6 +23,6 @@ namespace sw
 			std::uint32_t damage,
 			std::uint32_t range);
 
-		bool TryAct(std::uint64_t tick) override;
+		bool tryAct(std::uint64_t tick) override;
 	};
 }

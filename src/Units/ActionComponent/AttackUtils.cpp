@@ -1,7 +1,5 @@
 #include "AttackUtils.hpp"
 
-#include "PendingRemoval.hpp"
-
 #include <Units/Components/Health.hpp>
 #include <Units/Unit.hpp>
 
@@ -40,7 +38,7 @@ namespace sw
 
 		if (!health->isAlive())
 		{
-			target->addAction<PendingRemoval>();
+			target->markForRemoval();
 			log.log(tick, io::UnitDied{target->getId()});
 		}
 		return true;

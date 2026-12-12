@@ -27,7 +27,7 @@ namespace sw
 		std::shared_ptr<EventLog> _eventLog = std::make_shared<EventLog>();
 		std::uint64_t _simulationTick{};
 
-		void CheckMapCreated() const;
+		void checkMapCreated() const;
 
 		void createMap(const io::CreateMap& command);
 		void spawnSwordsman(const io::SpawnSwordsman& command);

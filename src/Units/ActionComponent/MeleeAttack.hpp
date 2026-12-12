@@ -19,6 +19,6 @@ namespace sw
 			const std::weak_ptr<EventLog>& log,
 			std::uint32_t damage);
 
-		bool TryAct(std::uint64_t tick) override;
+		bool tryAct(std::uint64_t tick) override;
 	};
 }

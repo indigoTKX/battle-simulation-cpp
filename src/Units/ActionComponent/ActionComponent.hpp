@@ -27,6 +27,6 @@ namespace sw
 
 	public:
 		virtual ~ActionComponent() = default;
-		virtual bool TryAct(std::uint64_t tick) = 0;
+		virtual bool tryAct(std::uint64_t tick) = 0;
 	};
 }

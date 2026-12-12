@@ -51,7 +51,7 @@ namespace sw
 		log->log(tick, io::MarchStarted{owner->getId(), position.x, position.y, target.x, target.y});
 	}
 
-	bool MoveAction::TryAct(std::uint64_t tick)
+	bool MoveAction::tryAct(std::uint64_t tick)
 	{
 		if (!_isMarching)
 		{

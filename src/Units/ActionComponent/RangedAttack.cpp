@@ -4,6 +4,8 @@
 
 #include <System/UnitManager.hpp>
 
+#include <utility>
+
 namespace sw
 {
 	RangedAttack::RangedAttack(
@@ -18,7 +20,7 @@ namespace sw
 			_range(range)
 	{}
 
-	bool RangedAttack::TryAct(std::uint64_t tick)
+	bool RangedAttack::tryAct(std::uint64_t tick)
 	{
 		const auto owner = _owner.lock();
 		const auto unitManager = _unitManager.lock();
@@ -29,6 +31,6 @@ namespace sw
 		}
 
 		auto possibleTargets = unitManager->getUnitsInRange(owner->getPosition(), MinRange, _range);
-		return tryAttackRandomTarget(*owner, possibleTargets, _damage, *log, tick);
+		return tryAttackRandomTarget(*owner, std::move(possibleTargets), _damage, *log, tick);
 	}
 }

@@ -6,7 +6,6 @@
 
 #include <any>
 #include <memory>
-#include <ranges>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -20,6 +19,7 @@ namespace sw
 	private:
 		UnitId _id;
 		Position _position;
+		bool _pendingRemoval = false;
 
 		std::vector<std::any> _components;
 		std::vector<std::unique_ptr<ActionComponent>> _actions;
@@ -60,6 +60,16 @@ namespace sw
 			_position = position;
 		}
 
+		void markForRemoval()
+		{
+			_pendingRemoval = true;
+		}
+
+		bool isPendingRemoval() const
+		{
+			return _pendingRemoval;
+		}
+
 		template <class Component>
 		void addComponent(Component component)
 		{
@@ -84,7 +94,6 @@ namespace sw
 			return nullptr;
 		}
 
-		// Actions are tried and searched in reverse order. The last added has the highest priority.
 		template <class Action, class... Args>
 		void addAction(Args&&... args)
 		{
@@ -94,7 +103,7 @@ namespace sw
 		template <class Action>
 		Action* findAction()
 		{
-			for (const auto& action : std::views::reverse(_actions))
+			for (const auto& action : _actions)
 			{
 				if (auto* match = dynamic_cast<Action*>(action.get()))
 				{
@@ -104,6 +113,6 @@ namespace sw
 			return nullptr;
 		}
 
-		bool TryAct(std::uint64_t tick);
+		bool tryAct(std::uint64_t tick);
 	};
 }

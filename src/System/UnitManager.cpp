@@ -4,7 +4,6 @@
 
 #include <Units/ActionComponent/MeleeAttack.hpp>
 #include <Units/ActionComponent/MoveAction.hpp>
-#include <Units/ActionComponent/PendingRemoval.hpp>
 #include <Units/ActionComponent/RangedAttack.hpp>
 #include <Units/Components/Health.hpp>
 
@@ -25,11 +24,11 @@ namespace sw
 
 		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
-		unit->addAction<MoveAction>();
 		unit->addAction<MeleeAttack>(strength);
+		unit->addAction<MoveAction>();
 		if (hp == 0)
 		{
-			unit->addAction<PendingRemoval>();
+			unit->markForRemoval();
 		}
 
 		_units.push_back(std::move(unit));
@@ -48,13 +47,12 @@ namespace sw
 
 		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
-		unit->addAction<MoveAction>();
-		// Actions run in reverse order. A successful melee attack on a neighbor consumes the turn and thus forbids shooting
-		unit->addAction<RangedAttack>(agility, range);
 		unit->addAction<MeleeAttack>(strength);
+		unit->addAction<RangedAttack>(agility, range);
+		unit->addAction<MoveAction>();
 		if (hp == 0)
 		{
-			unit->addAction<PendingRemoval>();
+			unit->markForRemoval();
 		}
 
 		_units.push_back(std::move(unit));
@@ -114,7 +112,7 @@ namespace sw
 	{
 		std::erase_if(_units, [](const std::shared_ptr<Unit>& unit)
 		{
-			return unit->findAction<PendingRemoval>() != nullptr;
+			return unit->isPendingRemoval();
 		});
 	}
 

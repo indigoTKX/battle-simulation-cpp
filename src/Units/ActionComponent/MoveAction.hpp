@@ -19,6 +19,6 @@ namespace sw
 			const std::weak_ptr<const UnitManager>& unitManager,
 			const std::weak_ptr<EventLog>& log);
 		void setTarget(Position target, std::uint64_t tick);
-		bool TryAct(std::uint64_t tick) override;
+		bool tryAct(std::uint64_t tick) override;
 	};
 }

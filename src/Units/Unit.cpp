@@ -2,11 +2,16 @@
 
 namespace sw
 {
-	bool Unit::TryAct(std::uint64_t tick)
+	bool Unit::tryAct(std::uint64_t tick)
 	{
-		for (const auto& action : std::views::reverse(_actions))
+		if (_pendingRemoval)
 		{
-			if (action->TryAct(tick))
+			return false;
+		}
+
+		for (const auto& action : _actions)
+		{
+			if (action->tryAct(tick))
 			{
 				return true;
 			}
