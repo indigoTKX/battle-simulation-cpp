@@ -1,5 +1,7 @@
 #include "UnitManager.hpp"
 
+#include "Map.hpp"
+
 #include <Units/ActionComponent/AttackActions.hpp>
 #include <Units/ActionComponent/MoveAction.hpp>
 
@@ -8,21 +10,16 @@
 
 namespace sw
 {
-	void UnitManager::clear()
-	{
-		_units.clear();
-	}
+	UnitManager::UnitManager(const std::weak_ptr<const Map>& map, const std::weak_ptr<EventLog>& log) :
+			_map(map),
+			_log(log)
+	{}
 
-	void UnitManager::spawnSwordsman(
-		UnitId id,
-		Position position,
-		std::uint32_t hp,
-		std::uint32_t strength,
-		const std::weak_ptr<const Map>& map,
-		const std::weak_ptr<EventLog>& log)
+	void UnitManager::spawnSwordsman(UnitId id, Position position, std::uint32_t hp, std::uint32_t strength)
 	{
+		checkSpawnPosition(position);
 		checkIdAvailable(id);
-		auto unit = std::make_shared<Unit>(id, position, map, weak_from_this(), log);
+		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
 		unit->addAction<SwordsmanAttack>(strength);
 		unit->addAction<MoveAction>();
@@ -35,16 +32,32 @@ namespace sw
 		std::uint32_t hp,
 		std::uint32_t strength,
 		std::uint32_t agility,
-		std::uint32_t range,
-		const std::weak_ptr<const Map>& map,
-		const std::weak_ptr<EventLog>& log)
+		std::uint32_t range)
 	{
+		checkSpawnPosition(position);
 		checkIdAvailable(id);
-		auto unit = std::make_shared<Unit>(id, position, map, weak_from_this(), log);
+		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
 		unit->addAction<HunterAttack>(strength, agility, range);
 		unit->addAction<MoveAction>();
 		_units.push_back(std::move(unit));
+	}
+
+	void UnitManager::checkSpawnPosition(Position position) const
+	{
+		const auto map = _map.lock();
+		if (!map)
+		{
+			throw std::runtime_error("Cannot spawn a unit without a map");
+		}
+		if (!map->contains(position))
+		{
+			throw std::runtime_error("Spawn position is outside the map");
+		}
+		if (!occupantAt(position).expired())
+		{
+			throw std::runtime_error("Spawn position is occupied");
+		}
 	}
 
 	void UnitManager::checkIdAvailable(UnitId id) const

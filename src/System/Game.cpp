@@ -17,7 +17,7 @@ namespace sw
 {
 	void Game::run(std::istream& scenario)
 	{
-		_unitManager->clear();
+		_unitManager.reset();
 		_map.reset();
 		_simulationTick = 1;
 
@@ -28,8 +28,7 @@ namespace sw
 			.add<io::March>([this](const auto& command) { march(command); });
 
 		parser.parse(scenario);
-		// check, that map exists
-		tryGetMap();
+		CheckMapCreated();
 
 		++_simulationTick;
 		while (_unitManager->getUnits().size() > 1)
@@ -50,24 +49,11 @@ namespace sw
 		}
 	}
 
-	const Map& Game::tryGetMap() const
+	void Game::CheckMapCreated() const
 	{
-		if (!_map)
+		if (!_map || !_unitManager)
 		{
 			throw std::runtime_error("Scenario must begin with CREATE_MAP");
-		}
-		return *_map;
-	}
-
-	void Game::checkSpawnPosition(Position position) const
-	{
-		if (!tryGetMap().contains(position))
-		{
-			throw std::runtime_error("Spawn position is outside the map");
-		}
-		if (!_unitManager->occupantAt(position).expired())
-		{
-			throw std::runtime_error("Spawn position is occupied");
 		}
 	}
 
@@ -78,43 +64,43 @@ namespace sw
 			throw std::runtime_error("Map already exists");
 		}
 		_map = std::make_shared<Map>(command.width, command.height);
+
+		if (_unitManager)
+		{
+			throw std::runtime_error("Unit manager already exists");
+		}
+		_unitManager = std::make_shared<UnitManager>(_map, _eventLog);
+
 		_eventLog->log(_simulationTick, io::MapCreated{command.width, command.height});
 	}
 
 	void Game::spawnSwordsman(const io::SpawnSwordsman& command)
 	{
+		CheckMapCreated();
 		const Position position{command.x, command.y};
-		checkSpawnPosition(position);
-		_unitManager->spawnSwordsman(
-			command.unitId,
-			position,
-			command.hp,
-			command.strength,
-			_map,
-			_eventLog);
+		_unitManager->spawnSwordsman(command.unitId, position, command.hp, command.strength);
 		_eventLog->log(_simulationTick, io::UnitSpawned{command.unitId, "Swordsman", position.x, position.y});
 	}
 
 	void Game::spawnHunter(const io::SpawnHunter& command)
 	{
+		CheckMapCreated();
 		const Position position{command.x, command.y};
-		checkSpawnPosition(position);
 		_unitManager->spawnHunter(
 			command.unitId,
 			position,
 			command.hp,
 			command.strength,
 			command.agility,
-			command.range,
-			_map,
-			_eventLog);
+			command.range);
 		_eventLog->log(_simulationTick, io::UnitSpawned{command.unitId, "Hunter", position.x, position.y});
 	}
 
 	void Game::march(const io::March& command)
 	{
+		CheckMapCreated();
 		const Position target{command.targetX, command.targetY};
-		if (!tryGetMap().contains(target))
+		if (!_map->contains(target))
 		{
 			throw std::runtime_error("March target is outside the map");
 		}
