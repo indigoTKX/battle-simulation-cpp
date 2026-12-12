@@ -49,6 +49,7 @@ namespace sw
 		auto unit = std::make_shared<Unit>(id, position, _map, weak_from_this(), _log);
 		unit->addComponent(Health{hp});
 		unit->addAction<MoveAction>();
+		// Actions run in reverse order. A successful melee attack on a neighbor consumes the turn and thus forbids shooting
 		unit->addAction<RangedAttack>(agility, range);
 		unit->addAction<MeleeAttack>(strength);
 		if (hp == 0)

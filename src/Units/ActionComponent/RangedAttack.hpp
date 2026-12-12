@@ -9,8 +9,10 @@ namespace sw
 	class RangedAttack final : public ActionComponent
 	{
 	private:
-		[[maybe_unused]] std::uint32_t _agility;
-		[[maybe_unused]] std::uint32_t _range;
+		static constexpr std::uint32_t MinRange = 2;
+
+		std::uint32_t _damage;
+		std::uint32_t _range;
 
 	public:
 		RangedAttack(
@@ -18,17 +20,9 @@ namespace sw
 			const std::weak_ptr<const Map>& map,
 			const std::weak_ptr<const UnitManager>& unitManager,
 			const std::weak_ptr<EventLog>& log,
-			std::uint32_t agility,
-			std::uint32_t range) :
-				ActionComponent(owner, map, unitManager, log),
-				_agility(agility),
-				_range(range)
-		{}
+			std::uint32_t damage,
+			std::uint32_t range);
 
-		bool TryAct(std::uint64_t) override
-		{
-			// TODO
-			return false;
-		}
+		bool TryAct(std::uint64_t tick) override;
 	};
 }
